@@ -1,15 +1,30 @@
 <?php
-require "connect.php";
 
-$search = $_GET["search"] ?? "";
+require __DIR__ . '/connect.php';
 
-$sql = "SELECT * FROM exam_pet
-        WHERE petName LIKE ? OR species LIKE ?
-        ORDER BY petID DESC";
+$search = trim($_GET['search'] ?? '');
+
+$sql = "SELECT * FROM exam_pets";
+
+if ($search !== '') {
+    $sql .= " WHERE petName LIKE ? OR species LIKE ?";
+}
+
+$sql .= " ORDER BY petID DESC";
 
 $stmt = $pdo->prepare($sql);
 
+if ($search !== '') {
+    $stmt->execute([
+        "%$search%",
+        "%$search%"
+    ]);
+} else {
+    $stmt->execute();
+}
+
 $exam_pets = $stmt->fetchAll();
+
 ?>
 
 <!DOCTYPE html>
@@ -32,8 +47,8 @@ $exam_pets = $stmt->fetchAll();
         <input
             type="text"
             name="search"
-            placeholder="Search by petName or species..."
-            value="<?= htmlspecialchars($_GET['search'] ?? '') ?>"
+            placeholder="Search by pet name or species..."
+            value="<?= htmlspecialchars($search) ?>"
         >
 
         <button type="submit">Search</button>
@@ -42,8 +57,8 @@ $exam_pets = $stmt->fetchAll();
 
     </form>
 
-
     <table>
+
         <tr>
             <th>petID</th>
             <th>petName</th>
@@ -56,20 +71,39 @@ $exam_pets = $stmt->fetchAll();
             <?php foreach ($exam_pets as $exam_pet): ?>
 
             <tr>
-                <td><?= $exam_pet['petID'] ?></td>
-                <td><?= htmlspecialchars($exam_pet['petName']) ?></td>
-                <td><?= htmlspecialchars($exam_pet['species']) ?></td>
-                
+
                 <td>
-                    <a href="edit.php?id=<?= $exam_pet['petID'] ?>"
+                    <?= (int)$exam_pet['petID'] ?>
+                </td>
+
+                <td>
+                    <?= htmlspecialchars($exam_pet['petName']) ?>
+                </td>
+
+                <td>
+                    <?= htmlspecialchars($exam_pet['species']) ?>
+                </td>
+
+                <td>
+
+                    <a href="edit.php?id=<?= (int)$exam_pet['petID'] ?>"
                        class="edit-btn">Edit</a>
 
-                    <a href="delete.php?id=<?= $exam_pet['petID'] ?>"
-                       class="delete-btn"
-                       onclick="return confirm('Are you sure?')">
-                       Delete
-                    </a>
+                    <form method="POST" action="delete.php"
+                          class="inline-form"
+                          onsubmit="return confirm('Are you sure?')">
+
+                        <input type="hidden" name="petID"
+                               value="<?= (int)$exam_pet['petID'] ?>">
+
+                        <button type="submit" class="delete-btn">
+                            Delete
+                        </button>
+
+                    </form>
+
                 </td>
+
             </tr>
 
             <?php endforeach; ?>
@@ -77,7 +111,7 @@ $exam_pets = $stmt->fetchAll();
         <?php else: ?>
 
             <tr>
-                <td colspan="6">No pets found.</td>
+                <td colspan="4">No pets found.</td>
             </tr>
 
         <?php endif; ?>
@@ -88,3 +122,5 @@ $exam_pets = $stmt->fetchAll();
 
 </body>
 </html>
+
+

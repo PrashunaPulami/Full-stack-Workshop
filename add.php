@@ -1,20 +1,33 @@
 <?php
-require "connect.php";
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+require __DIR__ . '/connect.php';
 
-    $petID = $_POST["petID"];
-    $petName = $_POST["petName"];
-    $species = $_POST["Species"];
+$error = '';
 
-    $sql = "INSERT INTO exam_pets (petID, petName, species)
-            VALUES (?, ?, ?)";
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$petID, $petName, $species]);
+    $petName = trim($_POST['petName'] ?? '');
+    $species = $_POST['species'] ?? '';
 
-    exit;
+    if ($petName === '' || !in_array($species, ['Dog', 'Cat'], true)) {
+
+        $error = "Please enter a pet name and select a species.";
+
+    } else {
+
+        $sql = "INSERT INTO exam_pets (petName, species)
+                VALUES (?, ?)";
+
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute([$petName, $species]);
+
+        header("Location: index.php");
+        exit;
+
+    }
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -23,21 +36,33 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <title>Add Pet</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <div class="container">
+
     <h2>Add New Pet</h2>
 
-    <form action="add.php" method="POST">
+    <?php if ($error !== ''): ?>
+        <p class="error"><?= htmlspecialchars($error) ?></p>
+    <?php endif; ?>
 
-        <label>petName:</label>
-        <input type="text" name="title" required>
+    <form method="POST" action="add.php">
 
-        <label>species:</label>
-        <select name="category" required>
+        <label>Pet Name:</label>
+
+        <input type="text" name="petName" required>
+
+        <label>Species:</label>
+
+        <select name="species" required>
+
             <option value="">Select Species</option>
+
             <option value="Dog">Dog</option>
+
             <option value="Cat">Cat</option>
+
         </select>
 
         <button type="submit">Add Pet</button>
@@ -45,7 +70,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </form>
 
     <a href="index.php">Back to Home</a>
+
 </div>
 
 </body>
 </html>
+

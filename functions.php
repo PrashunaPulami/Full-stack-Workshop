@@ -1,4 +1,3 @@
-
 <?php
 
 // FUNCTION 1: Format course duration

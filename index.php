@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . '/session_config.php';
 require __DIR__ . '/connect.php';
 require_once __DIR__ . '/functions.php';
 
@@ -147,7 +148,22 @@ $courses = $pdo->query(
         <h1>StudyHub</h1>
         <p>Your Learning Journey Starts Here</p>
     </div>
+    <?php if (isset($_SESSION['user_id'])): ?>
+
+    <span>
+        Welcome, <?= htmlspecialchars($_SESSION['username']) ?>
+    </span>
+
     <a href="logout.php">Logout</a>
+
+    <?php else: ?>
+
+        <a href="login.php">Login</a>
+
+        <a href="register.php">Register</a>
+
+    <?php endif; ?>
+    
 </header>
 
 <nav>
